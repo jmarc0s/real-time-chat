@@ -1,5 +1,6 @@
 package br.com.jmarcos.real_time_chat.infraestructure.persistence.repository_impl;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
@@ -35,6 +36,14 @@ public class RoomRepositoryImpl implements RoomRepository {
     @Override
     public boolean existsByName(String name) {
         return this.jpaRoomRepository.existsByName(name);
+    }
+
+    @Override
+    public List<Room> findAll() {
+        return this.jpaRoomRepository.findAll()
+            .stream()
+            .map(RoomMapper::toDomain)
+            .toList();
     }
 
 }
