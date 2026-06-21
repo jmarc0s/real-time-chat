@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import br.com.jmarcos.real_time_chat.application.usecase.message.GetMessageByIdAndRoomIdUseCase;
+import br.com.jmarcos.real_time_chat.application.usecase.message.GetMessagesByRoomIdUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.message.SendMessageUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.CreateRoomUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.GetRoomByIdUseCase;
@@ -32,12 +34,16 @@ public class RoomController {
     private final GetRoomsUseCase getRoomsUseCase;
     private final GetRoomByIdUseCase getRoomByIdUseCase;
     private final SendMessageUseCase sendMessageUseCase;
+    private final GetMessagesByRoomIdUseCase getMessagesByRoomIdUseCase;
+    private final GetMessageByIdAndRoomIdUseCase getMessageByIdAndRoomIdUseCase;
 
-    public RoomController(CreateRoomUseCase createRoomUseCase, GetRoomsUseCase getRoomsUseCase, GetRoomByIdUseCase getRoomByIdUseCase, SendMessageUseCase sendMessageUseCase) {
+    public RoomController(CreateRoomUseCase createRoomUseCase, GetRoomsUseCase getRoomsUseCase, GetRoomByIdUseCase getRoomByIdUseCase, SendMessageUseCase sendMessageUseCase, GetMessagesByRoomIdUseCase getMessagesByRoomIdUseCase, GetMessageByIdAndRoomIdUseCase getMessageByIdAndRoomIdUseCase) {
         this.createRoomUseCase = createRoomUseCase;
         this.getRoomsUseCase = getRoomsUseCase;
         this.getRoomByIdUseCase = getRoomByIdUseCase;
         this.sendMessageUseCase = sendMessageUseCase;
+        this.getMessagesByRoomIdUseCase = getMessagesByRoomIdUseCase;
+        this.getMessageByIdAndRoomIdUseCase = getMessageByIdAndRoomIdUseCase;
     }
 
     @GetMapping
@@ -92,5 +98,20 @@ public class RoomController {
         .toUri();
 
         return ResponseEntity.created(uri).body(new MessageResponseDTO(message));
+    }
+
+    @GetMapping("{id}/messages")
+    public ResponseEntity<List<MessageResponseDTO>> listMessages(@PathVariable Long id) {
+        return ResponseEntity.ok(this.getMessagesByRoomIdUseCase
+            .execute(id)
+            .stream()
+            .map(MessageResponseDTO::new)
+            .toList());
+    }
+
+    @GetMapping("{id}/messages/{message_id}")
+    public ResponseEntity<MessageResponseDTO> listMessagesByIdAndRoomId(@PathVariable Long id, @PathVariable(name = "message_id") Long messageId) {
+        Message message = this.getMessageByIdAndRoomIdUseCase.execute(id, messageId);
+        return ResponseEntity.ok(new MessageResponseDTO(message));
     }
 }

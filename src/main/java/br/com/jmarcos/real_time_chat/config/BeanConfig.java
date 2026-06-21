@@ -9,6 +9,8 @@ import br.com.jmarcos.real_time_chat.application.usecase.room.CreateRoomUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.GetRoomsUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.GetRoomByIdUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.message.SendMessageUseCase;
+import br.com.jmarcos.real_time_chat.application.usecase.message.GetMessagesByRoomIdUseCase;
+import br.com.jmarcos.real_time_chat.application.usecase.message.GetMessageByIdAndRoomIdUseCase;
 
 @Configuration
 public class BeanConfig {
@@ -30,5 +32,15 @@ public class BeanConfig {
     @Bean
     public SendMessageUseCase SendMessageUseCase(RoomRepository roomRepository, MessageRepository messageRepository) {
         return new SendMessageUseCase(messageRepository, roomRepository);
+    }
+
+    @Bean
+    public GetMessagesByRoomIdUseCase GetMessagesByRoomIdUseCase(MessageRepository repo) {
+        return new GetMessagesByRoomIdUseCase(repo);
+    }
+
+    @Bean
+    public GetMessageByIdAndRoomIdUseCase GetMessageByIdAndRoomIdUseCase(MessageRepository repo) {
+        return new GetMessageByIdAndRoomIdUseCase(repo);
     }
 }
