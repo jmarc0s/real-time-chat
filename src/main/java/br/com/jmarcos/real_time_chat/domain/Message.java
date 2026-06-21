@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 public class Message {
     private Long id;
 
-    private Long roomId;
+    private Room room;
 
     private String sender;
 
@@ -16,9 +16,9 @@ public class Message {
     public Message() {
     }
 
-    public Message(Long id, Long roomId, String sender, String content, LocalDateTime createdAt) {
+    public Message(Long id, Room room, String sender, String content, LocalDateTime createdAt) {
         this.id = id;
-        this.roomId = roomId;
+        this.room = room;
         this.sender = sender;
         this.content = content;
         this.createdAt = createdAt;
@@ -32,12 +32,12 @@ public class Message {
         this.id = id;
     }
 
-    public Long getRoomId() {
-        return roomId;
+    public Room getRoom() {
+        return this.room;
     }
 
-    public void setRoomId(Long roomId) {
-        this.roomId = roomId;
+    public void setRoom(Room room) {
+        this.room = room;
     }
 
     public String getSender() {

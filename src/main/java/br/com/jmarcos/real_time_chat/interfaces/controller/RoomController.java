@@ -1,6 +1,7 @@
 package br.com.jmarcos.real_time_chat.interfaces.controller;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -12,10 +13,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import br.com.jmarcos.real_time_chat.application.usecase.message.SendMessageUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.CreateRoomUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.GetRoomByIdUseCase;
 import br.com.jmarcos.real_time_chat.application.usecase.room.GetRoomsUseCase;
+import br.com.jmarcos.real_time_chat.domain.Message;
 import br.com.jmarcos.real_time_chat.domain.Room;
+import br.com.jmarcos.real_time_chat.interfaces.dto.message.MessageRequestDTO;
+import br.com.jmarcos.real_time_chat.interfaces.dto.message.MessageResponseDTO;
 import br.com.jmarcos.real_time_chat.interfaces.dto.room.RoomCreateRequestDTO;
 import br.com.jmarcos.real_time_chat.interfaces.dto.room.RoomResponseDTO;
 import jakarta.validation.Valid;
@@ -26,11 +31,13 @@ public class RoomController {
     private final CreateRoomUseCase createRoomUseCase;
     private final GetRoomsUseCase getRoomsUseCase;
     private final GetRoomByIdUseCase getRoomByIdUseCase;
+    private final SendMessageUseCase sendMessageUseCase;
 
-    public RoomController(CreateRoomUseCase createRoomUseCase, GetRoomsUseCase getRoomsUseCase, GetRoomByIdUseCase getRoomByIdUseCase) {
+    public RoomController(CreateRoomUseCase createRoomUseCase, GetRoomsUseCase getRoomsUseCase, GetRoomByIdUseCase getRoomByIdUseCase, SendMessageUseCase sendMessageUseCase) {
         this.createRoomUseCase = createRoomUseCase;
         this.getRoomsUseCase = getRoomsUseCase;
         this.getRoomByIdUseCase = getRoomByIdUseCase;
+        this.sendMessageUseCase = sendMessageUseCase;
     }
 
     @GetMapping
@@ -65,5 +72,25 @@ public class RoomController {
                         room.getName(),
                         room.getCreatedAt()
                 ));
+    }
+
+    @PostMapping("{id}/messages")
+    public ResponseEntity<MessageResponseDTO> sendMessage(@PathVariable Long id, @RequestBody @Valid MessageRequestDTO request,
+        UriComponentsBuilder uriBuilder) {
+        Message message = new Message(null, 
+            new Room(id, null, null), 
+            request.sender(),
+            request.content(), 
+            LocalDateTime.now()
+        );
+
+        message = this.sendMessageUseCase.execute(message);
+
+        URI uri = uriBuilder
+        .path("/rooms/" + id + "/messages/{id}")
+        .buildAndExpand(message.getId())
+        .toUri();
+
+        return ResponseEntity.created(uri).body(new MessageResponseDTO(message));
     }
 }
