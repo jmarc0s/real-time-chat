@@ -1,5 +1,7 @@
 package br.com.jmarcos.real_time_chat.application.usecase.message;
 
+import java.time.LocalDateTime;
+
 import br.com.jmarcos.real_time_chat.application.exceptions.ResourceNotFoundException;
 import br.com.jmarcos.real_time_chat.application.repository.MessageRepository;
 import br.com.jmarcos.real_time_chat.application.repository.RoomRepository;
@@ -15,8 +17,16 @@ public class SendMessageUseCase {
         this.roomRepository = roomRepository;
     }
 
-    public Message execute(Message message) {
-        message.setRoom(this.findRoomById(message.getRoom().getId()));
+    public Message execute(Long roomId, String sender, String content) {
+
+        Message message = new Message(null, 
+            null, 
+            sender,
+            content, 
+            LocalDateTime.now()
+        );
+
+        message.setRoom(this.findRoomById(roomId));
         return this.messageRepository.save(message);
     }
 

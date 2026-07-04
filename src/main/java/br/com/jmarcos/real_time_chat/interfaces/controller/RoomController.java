@@ -1,7 +1,6 @@
 package br.com.jmarcos.real_time_chat.interfaces.controller;
 
 import java.net.URI;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -83,14 +82,7 @@ public class RoomController {
     @PostMapping("{id}/messages")
     public ResponseEntity<MessageResponseDTO> sendMessage(@PathVariable Long id, @RequestBody @Valid MessageRequestDTO request,
         UriComponentsBuilder uriBuilder) {
-        Message message = new Message(null, 
-            new Room(id, null, null), 
-            request.sender(),
-            request.content(), 
-            LocalDateTime.now()
-        );
-
-        message = this.sendMessageUseCase.execute(message);
+        Message message = this.sendMessageUseCase.execute(id, request.sender(), request.content());
 
         URI uri = uriBuilder
         .path("/rooms/" + id + "/messages/{id}")
