@@ -1,4 +1,4 @@
-package br.com.jmarcos.real_time_chat.infraestructure.websocket;
+package br.com.jmarcos.real_time_chat.interfaces.controller;
 
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
